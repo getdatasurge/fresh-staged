@@ -13,7 +13,7 @@ concurrency:
 jobs:
   backend:
     name: Backend
-    runs-on: ubuntu-latest
+    runs-on: arc-fresh-staged
     defaults:
       run:
         working-directory: backend
@@ -24,8 +24,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -33,6 +31,9 @@ jobs:
           node-version: '20'
           cache: 'pnpm'
           cache-dependency-path: backend/pnpm-lock.yaml
+
+      - name: Install build tools (not preinstalled on self-hosted runner)
+        run: sudo apt-get update && sudo apt-get install -y build-essential
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -58,7 +59,7 @@ jobs:
 
   frontend:
     name: Frontend
-    runs-on: ubuntu-latest
+    runs-on: arc-fresh-staged
 
     steps:
       - name: Checkout
@@ -66,8 +67,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -75,6 +74,9 @@ jobs:
           node-version: '20'
           cache: 'pnpm'
           cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install build tools (not preinstalled on self-hosted runner)
+        run: sudo apt-get update && sudo apt-get install -y build-essential
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
