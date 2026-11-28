@@ -1,0 +1,30 @@
+name: No hosted runners guard
+
+# ARC migration (2026-11-28): every job in this repo must run on the
+# self-hosted arc-fresh-staged runner, never a GitHub-hosted runner.
+# This guard fails the build if any workflow file reintroduces a
+# GitHub-hosted runner label.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  guard:
+    name: Guard against GitHub-hosted runners
+    runs-on: arc-fresh-staged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail if any workflow targets a GitHub-hosted runner
+        run: |
+          set -euo pipefail
+          # Built from character classes so this line never contains the
+          # literal forbidden strings itself (self-matching grep bug).
+          pattern='(ubuntu-(latest|[0-9]{2}\.[0-9]{2})|(windows|macos)-latest)'
+          if grep -RnE "$pattern" .github/workflows/*.yml; then
+            echo "::error::GitHub-hosted runner label found above (see matches). This repo's CI runs on the self-hosted arc-fresh-staged ARC runner only."
+            exit 1
+          fi
+          echo "OK: no GitHub-hosted runner labels found in .github/workflows/*.yml"

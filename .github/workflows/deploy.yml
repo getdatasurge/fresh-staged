@@ -28,7 +28,7 @@ jobs:
   build:
     name: Build Images
     needs: ci
-    runs-on: ubuntu-latest
+    runs-on: arc-fresh-staged
     permissions:
       contents: read
       packages: write
@@ -104,7 +104,7 @@ jobs:
   migrate:
     name: Database Migrations
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: arc-fresh-staged
     environment: production
 
     steps:
@@ -147,7 +147,7 @@ jobs:
   deploy:
     name: Deploy to Production
     needs: [build, migrate]
-    runs-on: ubuntu-latest
+    runs-on: arc-fresh-staged
     environment: production
 
     steps:
@@ -238,7 +238,7 @@ jobs:
   notify:
     name: Notify
     needs: [build, migrate, deploy]
-    runs-on: ubuntu-latest
+    runs-on: arc-fresh-staged
     if: always()
 
     steps:
